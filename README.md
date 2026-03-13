@@ -1,17 +1,68 @@
 # Hifz Portal
 
-Hifz Portal is a mobile-first Next.js application for a hifz school. This first pass establishes the app foundation, shared Qur'an validation, demo-backed permissions, and a usable teacher and parent MVP slice.
+Hifz Portal is a school portal for hifz programs that helps teachers record daily lesson outcomes and helps parents stay informed about each child's progress, homework, attendance, and communication from the school.
 
-## Stack
+It is designed for schools that want a simple, mobile-friendly way to keep memorisation and revision organised without relying on scattered notes and chat messages.
+
+## Who it is for
+
+- Hifz schools and Qur'an programs
+- Teachers who need to record class outcomes quickly
+- Parents and guardians who want a clear view of their child's learning
+- School staff who need one place for student progress, homework, and communication
+
+## What the portal helps with
+
+- Track memorisation and revision separately
+- Record daily class performance, attendance, and teacher comments
+- Assign homework clearly for each student
+- Let parents see recent progress and current homework
+- Support direct teacher-parent messaging
+- Keep Qur'an reading ranges accurate and consistent across the app
+
+## Why this matters
+
+Many schools manage hifz progress across notebooks, spreadsheets, and messaging apps. That makes it harder for teachers to work quickly and harder for parents to know exactly how their child is doing.
+
+Hifz Portal brings that into one system built around the day-to-day reality of a hifz school:
+
+- fast teacher workflows
+- clear parent visibility
+- mobile-first access
+- structured progress records instead of informal updates
+
+## Current product scope
+
+The current MVP direction focuses on:
+
+- teacher dashboards for student lookup, homework, performance, and messaging
+- parent dashboards for recent performance, homework, and messages
+- validated Qur'an range handling
+- message and event-triggered delivery notifications
+
+## Demo access
+
+This repository currently includes demo sign-in identities for local preview:
+
+- `teacher-safiyyah`
+- `teacher-hamza`
+- `parent-khadijah`
+- `parent-yusuf`
+
+## Technical details
+
+This section is for developers working on the project.
+
+### Stack
 
 - Next.js App Router
-- TypeScript with strict mode
+- TypeScript
 - React
 - Chakra UI v3
 - Zod
-- Prisma schema targeting PostgreSQL
+- Prisma targeting PostgreSQL
 
-## First-pass decisions
+### Current implementation decisions
 
 - Students do not have logins in MVP.
 - Teachers can access non-assigned students in coverage mode for MVP.
@@ -21,9 +72,9 @@ Hifz Portal is a mobile-first Next.js application for a hifz school. This first 
 - Performance submissions create one record per category.
 - Current progress snapshots follow the latest submitted performance actual range.
 - Page and juz' are auto-populated from local metadata and are read-only in MVP.
-- Admin UI is deferred; admin capability is represented in schema and demo data.
+- Admin UI is deferred; admin capability exists in schema and demo data.
 
-## Local development
+### Local development
 
 1. Install dependencies:
 
@@ -31,19 +82,19 @@ Hifz Portal is a mobile-first Next.js application for a hifz school. This first 
 npm install
 ```
 
-2. Add an environment file:
+2. Create the local environment file:
 
 ```bash
 cp .env.example .env.local
 ```
 
-3. Start the app:
+3. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-4. Validate before handoff:
+4. Run validation checks:
 
 ```bash
 npm run lint
@@ -51,24 +102,14 @@ npm run typecheck
 npm run build
 ```
 
-## Database
-
-The project is scaffolded for PostgreSQL with Prisma. The first pass uses seeded in-memory demo data for the vertical slice so the app stays runnable before a real database is connected.
+### Data and persistence
 
 - Prisma schema: `prisma/schema.prisma`
-- Seed preview script: `npm run seed`
+- Seed preview command: `npm run seed`
+- The current vertical slice uses seeded demo data so the app remains usable before full database wiring is complete.
 
-## Demo accounts
+### Repository documents
 
-Use the login screen to enter the portal as seeded demo users:
-
-- Teacher: `teacher-safiyyah`
-- Teacher: `teacher-hamza`
-- Parent: `parent-khadijah`
-- Parent: `parent-yusuf`
-
-## Repo docs
-
-- `PLAN.md` is the source of truth.
-- `TODO.md` is the implementation order/backlog.
-- `AGENTS.md` describes repo-specific execution rules.
+- `PLAN.md` is the product and architecture source of truth.
+- `TODO.md` is the execution backlog and recommended build order.
+- `AGENTS.md` contains repository-specific working instructions.
