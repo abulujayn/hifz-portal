@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TEACHER
+  PARENT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum LearningType {
+  MEMORISATION
+  REVISION
+}
+
+enum ReadingRating {
+  EXCELLENT
+  GOOD
+  AVERAGE
+  WEAK
+  POOR
+}
+
+enum DeliveryChannel {
+  EMAIL
+  MESSAGING
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum DeliverySourceType {
+  MESSAGE
+  PERFORMANCE_ENTRY
+  HOMEWORK
+  ATTENDANCE
+}
+
+model User {
+  id        String   @id
+  name      String
+  email     String   @unique
+  role      UserRole
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  parent    Parent?
+  teacher   Teacher?
+
+  sentMessages           Message[]                @relation("MessageSender")
+  messageParticipants    MessageParticipant[]
+  notificationDeliveries NotificationDelivery[]
+}
+
+model Parent {
+  id        String    @id
+  userId    String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students  Student[]
+}
+
+model Teacher {
+  id          String                     @id
+  userId      String                     @unique
+  active      Boolean                    @default(true)
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  user        User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments StudentTeacherAssignment[]
+  progress    StudentProgress[]
+  homework    Homework[]
+  performance PerformanceEntry[]
+}
+
+model Student {
+  id                String                     @id
+  fullName          String
+  preferredName     String?
+  parentId          String
+  active            Boolean                    @default(true)
+  notes             String?
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  parent            Parent                     @relation(fields: [parentId], references: [id], onDelete: Restrict)
+  assignments       StudentTeacherAssignment[]
+  progress          StudentProgress[]
+  homework          Homework[]
+  performance       PerformanceEntry[]
+  relatedThreads    MessageThread[]
+}
+
+model StudentTeacherAssignment {
+  id        String   @id
+  studentId String
+  teacherId String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  student    Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher    Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, teacherId])
+}
+
+model StudentProgress {
+  id                 String       @id
+  studentId          String
+  type               LearningType
+  currentRangeStart  Json
+  currentRangeEnd    Json
+  updatedByTeacherId String
+  updatedAt          DateTime     @default(now())
+  student            Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  updatedByTeacher   Teacher      @relation(fields: [updatedByTeacherId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, type])
+}
+
+model Homework {
+  id                 String       @id
+  studentId          String
+  teacherId          String
+  type               LearningType
+  assignedRangeStart Json
+  assignedRangeEnd   Json
+  assignedAt         DateTime
+  dueAt              DateTime?
+  notes              String?
+  student            Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher            Teacher      @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, assignedAt])
+}
+
+model PerformanceEntry {
+  id                 String           @id
+  studentId          String
+  teacherId          String
+  date               DateTime
+  attendanceStatus   AttendanceStatus
+  type               LearningType
+  expectedRangeStart Json?
+  expectedRangeEnd   Json?
+  actualRangeStart   Json?
+  actualRangeEnd     Json?
+  rating             ReadingRating?
+  comments           String?
+  createdAt          DateTime         @default(now())
+  student            Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher            Teacher          @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, date])
+}
+
+model MessageThread {
+  id               String               @id
+  subject          String?
+  relatedStudentId String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  relatedStudent   Student?             @relation(fields: [relatedStudentId], references: [id], onDelete: SetNull)
+  participants     MessageParticipant[]
+  messages         Message[]
+}
+
+model Message {
+  id           String        @id
+  threadId     String
+  senderUserId String
+  body         String
+  sentAt       DateTime      @default(now())
+  thread       MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender       User          @relation("MessageSender", fields: [senderUserId], references: [id], onDelete: Restrict)
+}
+
+model MessageParticipant {
+  id         String        @id
+  threadId    String
+  userId      String
+  lastReadAt  DateTime?
+  thread      MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([threadId, userId])
+}
+
+model NotificationDelivery {
+  id               String             @id
+  recipientUserId  String
+  sourceType       DeliverySourceType
+  sourceId         String
+  channel          DeliveryChannel
+  status           DeliveryStatus
+  providerMessageId String?
+  errorReason      String?
+  createdAt        DateTime           @default(now())
+  sentAt           DateTime?
+  recipient        User               @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([recipientUserId, createdAt])
+}
