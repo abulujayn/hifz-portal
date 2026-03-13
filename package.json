@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && tsx --test",
+    "test": "npm run typecheck && npm run test:unit",
+    "test:unit": "find src -name '*.test.ts' -print0 | xargs -0 tsx --test",
     "format": "prettier --check .",
     "seed": "tsx prisma/seed.ts"
   },
